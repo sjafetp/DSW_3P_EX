@@ -5,6 +5,8 @@ using DSW_3P_EX.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using DSW_3P_EX.Filters;
+using Microsoft.EntityFrameworkCore;
+using DSW_3P_EX.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers(options => options.Filters.Add<ApiExceptionFilter>());
@@ -15,6 +17,11 @@ switch (provider)
 {
     case "JSON":
         builder.Services.AddScoped<IEcommerceRepository, EcommerceJsonRepository>();
+        break;
+    case "SQLServer":
+        builder.Services.AddDbContext<AppDbContext>(options =>
+            options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection")));
+        builder.Services.AddScoped<IEcommerceRepository, EcommerceSqlRepository>();
         break;
     default:
         throw new InvalidOperationException($"Proveedor de persistencia no valido: {provider}");
