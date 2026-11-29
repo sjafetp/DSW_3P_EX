@@ -424,3 +424,15 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Configuraciones privadas
+appsettings.Local.json
+secrets.json
+
+# Persistencia JSON local
+Data/ecommerce.json*
