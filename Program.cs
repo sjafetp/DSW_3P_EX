@@ -169,6 +169,20 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+var origins = builder.Configuration
+    .GetSection("Cors:Origins")
+    .Get<string[]>()!;
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy.WithOrigins(origins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
 AdminInicializador.Inicializar(
@@ -183,6 +197,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseRouting();
+app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
