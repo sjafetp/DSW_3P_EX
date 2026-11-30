@@ -13,18 +13,54 @@ builder.Services.AddControllers(options => options.Filters.Add<ApiExceptionFilte
 builder.Services.AddOpenApi();
 
 var provider = builder.Configuration["PersistenceProvider"];
+
 switch (provider)
 {
     case "JSON":
-        builder.Services.AddScoped<IEcommerceRepository, EcommerceJsonRepository>();
+
+        builder.Services.AddScoped<
+            IEcommerceRepository,
+            EcommerceJsonRepository>();
+
         break;
+
     case "SQLServer":
-        builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection")));
-        builder.Services.AddScoped<IEcommerceRepository, EcommerceSqlRepository>();
+
+        builder.Services.AddDbContext<AppDbContext>(
+            options => options.UseSqlServer(
+                builder.Configuration.GetConnectionString(
+                    "SqlServerConnection"
+                )
+            )
+        );
+
+        builder.Services.AddScoped<
+            IEcommerceRepository,
+            EcommerceSqlRepository>();
+
         break;
+
+    case "PostgreSQL":
+
+        builder.Services.AddDbContext<PostgreSqlDbContext>(
+            options => options.UseNpgsql(
+                builder.Configuration.GetConnectionString(
+                    "PostgreSqlConnection"
+                )
+            )
+        );
+
+        builder.Services.AddScoped<
+            IEcommerceRepository,
+            EcommercePostgreSqlRepository>();
+
+        break;
+
     default:
-        throw new InvalidOperationException($"Proveedor de persistencia no valido: {provider}");
+
+        throw new InvalidOperationException(
+            $"Proveedor de persistencia no valido: {provider}"
+        );
 }
 
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
