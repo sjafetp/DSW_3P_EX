@@ -7,10 +7,63 @@ using Microsoft.IdentityModel.Tokens;
 using DSW_3P_EX.Filters;
 using Microsoft.EntityFrameworkCore;
 using DSW_3P_EX.Data;
+using System.Security.Claims;
+using Microsoft.OpenApi;
+using Microsoft.AspNetCore.Authorization;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers(options => options.Filters.Add<ApiExceptionFilter>());
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer(
+        (document, context, cancellationToken) =>
+        {
+            document.Components ??= new OpenApiComponents();
+
+            document.Components.SecuritySchemes =
+                new Dictionary<string, IOpenApiSecurityScheme>
+                {
+                    ["Bearer"] = new OpenApiSecurityScheme
+                    {
+                        Type = SecuritySchemeType.Http,
+                        Scheme = "bearer",
+                        BearerFormat = "JWT"
+                    }
+                };
+
+            return Task.CompletedTask;
+        });
+
+    options.AddOperationTransformer(
+        (operation, context, cancellationToken) =>
+        {
+            var metadata =
+                context.Description.ActionDescriptor
+                    .EndpointMetadata;
+
+            bool requiereToken =
+                metadata.OfType<IAuthorizeData>().Any()
+                && !metadata.OfType<IAllowAnonymous>().Any();
+
+            if (requiereToken)
+            {
+                operation.Security ??= [];
+
+                operation.Security.Add(
+                    new OpenApiSecurityRequirement
+                    {
+                        [new OpenApiSecuritySchemeReference(
+                            "Bearer",
+                            context.Document
+                        )] = []
+                    }
+                );
+            }
+
+            return Task.CompletedTask;
+        });
+});
 
 var provider = builder.Configuration["PersistenceProvider"];
 
@@ -72,21 +125,56 @@ builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
-// Esquema definitivo. La clave y la generacion de JWT se agregaran en su etapa.
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
+// Esquema definitivo. La clave y la generacion de JWT.
+var jwt = builder.Configuration.GetSection("Jwt");
+
+var clave = new SymmetricSecurityKey(
+    Convert.FromBase64String(
+        jwt["Key"] ?? throw new InvalidOperationException(
+            "Falta configurar Jwt:Key."
+        )
+    )
+);
+
+builder.Services
+    .AddAuthentication(
+        JwtBearerDefaults.AuthenticationScheme
+    )
+    .AddJwtBearer(options =>
     {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateIssuerSigningKey = true,
-        RequireSignedTokens = true,
-        ValidateLifetime = true
-    };
-});
+        options.MapInboundClaims = false;
+
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = jwt["Issuer"],
+
+                ValidateAudience = true,
+                ValidAudience = jwt["Audience"],
+
+                ValidateLifetime = true,
+
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = clave,
+
+                RequireSignedTokens = true,
+
+                NameClaimType = ClaimTypes.Name,
+                RoleClaimType = ClaimTypes.Role,
+
+                ClockSkew = TimeSpan.Zero
+            };
+    });
+
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+AdminInicializador.Inicializar(
+    app.Services,
+    app.Configuration
+);
 
 if (app.Environment.IsDevelopment())
 {
