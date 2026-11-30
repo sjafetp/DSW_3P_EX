@@ -10,6 +10,7 @@ using DSW_3P_EX.Data;
 using System.Security.Claims;
 using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -183,17 +184,36 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.Configure<ForwardedHeadersOptions>(
+    options =>
+    {
+        options.ForwardedHeaders =
+            ForwardedHeaders.XForwardedFor |
+            ForwardedHeaders.XForwardedProto;
+    }
+);
+
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 AdminInicializador.Inicializar(
     app.Services,
     app.Configuration
 );
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() ||
+    app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.MapOpenApi();
-    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "DSW_3P_EX API v1"));
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            "DSW_3P_EX API v1"
+        );
+    });
 }
 
 app.UseRouting();
