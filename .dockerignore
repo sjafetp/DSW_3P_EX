@@ -1,0 +1,10 @@
+.git
+.vs
+.vscode
+**/bin
+**/obj
+.env
+.env.*
+secrets.json
+appsettings.Local.json
+Data/ecommerce.json*
