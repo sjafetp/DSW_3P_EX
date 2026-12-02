@@ -1,0 +1,917 @@
+{
+  "info": {
+    "_postman_id": "b15d04fc-289b-4bdc-aff3-67886b134ccf",
+    "name": "DSW_3P_EX",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57390945",
+    "_collection_link": "https://go.postman.co/collection/57390945-b15d04fc-289b-4bdc-aff3-67886b134ccf?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Prueba 1 — Registro de cliente en PostgreSQL",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Juan\",\r\n  \"apellidos\": \"Perez Lopez\",\r\n  \"email\": \"cliente@tienda.test\",\r\n  \"telefono\": \"4771234567\",\r\n  \"password\": \"ClientePruebas2026!\",\r\n  \"confirmarPassword\": \"ClientePruebas2026!\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5015/api/auth/registro",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "auth",
+            "registro"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Prueba 2 — Consultar catálogo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5015/api/productos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "productos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Prueba 3 — Consultar categorías",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dsw-3p-ex-api.onrender.com/api/categorias",
+          "protocol": "https",
+          "host": [
+            "dsw-3p-ex-api",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "api",
+            "categorias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login como administrador",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {\r",
+              "    pm.collectionVariables.set(\r",
+              "        \"adminToken\",\r",
+              "        pm.response.json().access_token\r",
+              "    );\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"admin@tienda.test\",\r\n  \"password\": \"dswecommerceapi\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://dsw-3p-ex-api.onrender.com/api/auth/login",
+          "protocol": "https",
+          "host": [
+            "dsw-3p-ex-api",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login como cliente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {\r",
+              "    pm.collectionVariables.set(\r",
+              "        \"clienteToken\",\r",
+              "        pm.response.json().access_token\r",
+              "    );\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"cliente@tienda.test\",\r\n  \"password\": \"ClientePruebas2026!\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://dsw-3p-ex-api.onrender.com/api/auth/login",
+          "protocol": "https",
+          "host": [
+            "dsw-3p-ex-api",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener productos",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dsw-3p-ex-api.onrender.com/api/productos",
+          "protocol": "https",
+          "host": [
+            "dsw-3p-ex-api",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "api",
+            "productos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener carrito",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_19vx}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dsw-3p-ex-api.onrender.com/api/carrito",
+          "protocol": "https",
+          "host": [
+            "dsw-3p-ex-api",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "api",
+            "carrito"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Perfil inválido por Token",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "Toekn",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5015/api/auth/perfil",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "auth",
+            "perfil"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Resumen inválido por usuario",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_19vx}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dsw-3p-ex-api.onrender.com/api/admin/resumen",
+          "protocol": "https",
+          "host": [
+            "dsw-3p-ex-api",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "resumen"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Resumen como administrador",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_03gi}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dsw-3p-ex-api.onrender.com/api/admin/resumen",
+          "protocol": "https",
+          "host": [
+            "dsw-3p-ex-api",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "resumen"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Consulta de carrito como administrador",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0huq}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5015/api/carrito",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "carrito"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Consulta de carrito como cliente",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0w5t}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5015/api/carrito",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "carrito"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Perfil como cliente",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_19vx}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dsw-3p-ex-api.onrender.com/api/auth/perfil",
+          "protocol": "https",
+          "host": [
+            "dsw-3p-ex-api",
+            "onrender",
+            "com"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "perfil"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Registrar una categoría",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {\r",
+              "    pm.collectionVariables.set(\r",
+              "        \"categoriaId\",\r",
+              "        pm.response.json().id\r",
+              "    );\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0gvf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Tecnologia\",\r\n  \"descripcion\": \"Productos tecnologicos\",\r\n  \"activa\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5015/api/categorias",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "categorias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Registrar un producto",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0gvf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Teclado mecanico\",\r\n  \"descripcion\": \"Teclado con iluminacion RGB\",\r\n  \"precio\": 450,\r\n  \"stock\": 10,\r\n  \"imagenUrl\": \"https://example.com/teclado.jpg\",\r\n  \"categoriaId\": 1,\r\n  \"activo\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5015/api/productos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "productos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar categorías",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5015/api/categorias",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "categorias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Registrar una dirección",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_12ar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"calle\": \"Avenida Ejemplo\",\r\n  \"numeroExterior\": \"123\",\r\n  \"numeroInterior\": \"\",\r\n  \"colonia\": \"Centro\",\r\n  \"ciudad\": \"Leon\",\r\n  \"estado\": \"Guanajuato\",\r\n  \"codigoPostal\": \"37000\",\r\n  \"referencias\": \"\",\r\n  \"predeterminada\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5015/api/direcciones",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "direcciones"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Agregar un artículo al carrito",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_12ar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"productoId\": 1,\r\n  \"cantidad\": 4\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5015/api/carrito/items",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "carrito",
+            "items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar cantidad del carrito",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_12ar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"cantidad\": 3\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5015/api/carrito/items/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "carrito",
+            "items",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Confirmar una compra",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_12ar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"direccionId\": 1,\r\n  \"metodoPago\": \"Tarjeta\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5015/api/pedidos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "pedidos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar pedido",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_12ar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5015/api/pedidos/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "pedidos",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cancelar pedido",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_12ar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5015/api/pedidos/1/cancelar",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "pedidos",
+            "1",
+            "cancelar"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Administración de pedidos",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0g9s}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"estado\": \"Entregado\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5015/api/admin/pedidos/2/estado",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5015",
+          "path": [
+            "api",
+            "admin",
+            "pedidos",
+            "2",
+            "estado"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "clienteToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "json_web_token_04op",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "fce10b1b-1fcc-4247-b46b-1bdf4dd99271",
+          "vaultId": "f1ce6723-ffe6-4340-a5c6-2de4334d329b"
+        }
+      }
+    },
+    {
+      "key": "json_web_token_0w5t",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "4fa47efd-32c7-4145-8290-3785ba935c96",
+          "vaultId": "f1ce6723-ffe6-4340-a5c6-2de4334d329b"
+        }
+      }
+    },
+    {
+      "key": "json_web_token_0huq",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "eeb7486a-ee17-48bb-8452-197011085768",
+          "vaultId": "f1ce6723-ffe6-4340-a5c6-2de4334d329b"
+        }
+      }
+    },
+    {
+      "key": "json_web_token_0gvf",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "68ad7a49-e403-4c4f-8828-037ed8189770",
+          "vaultId": "f1ce6723-ffe6-4340-a5c6-2de4334d329b"
+        }
+      }
+    },
+    {
+      "key": "json_web_token_12ar",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "adda7a0a-e000-4c04-8f91-65f4c3056573",
+          "vaultId": "f1ce6723-ffe6-4340-a5c6-2de4334d329b"
+        }
+      }
+    },
+    {
+      "key": "json_web_token_0g9s",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "49b7ace0-c2fd-42c3-9cd3-8b4bee19f794",
+          "vaultId": "f1ce6723-ffe6-4340-a5c6-2de4334d329b"
+        }
+      }
+    },
+    {
+      "key": "json_web_token_03gi",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "d5b91ddf-0a0e-488d-bc5d-0f55e6fa4b00",
+          "vaultId": "f1ce6723-ffe6-4340-a5c6-2de4334d329b"
+        }
+      }
+    },
+    {
+      "key": "json_web_token_19vx",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "0cf70746-de08-4e1f-be2b-d7e98df4d2fb",
+          "vaultId": "f1ce6723-ffe6-4340-a5c6-2de4334d329b"
+        }
+      }
+    }
+  ]
+}
